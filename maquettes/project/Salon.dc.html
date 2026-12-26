@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'Instrument Sans',system-ui,sans-serif;color:#0C2B36;background:#E4F0EF;box-sizing:border-box;min-height:100vh;">
+<header style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px)">
+<a href="Main.dc.html" style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:22px;color:#0C2B36;text-decoration:none">Le jeu musical</a>
+<div style="font-size:16px;font-weight:600">Étape 2 sur 2</div>
+</header>
+<main style="display:flex;flex-wrap:wrap;gap:32px 64px;padding:12px clamp(16px,4vw,48px) 48px">
+<section style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<h1 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:clamp(36px,4.4vw,56px);line-height:1">Invite tes potes</h1>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;background:#0C2B36;color:#FFFFFF;border-radius:6px;padding:24px">
+<div style="width:148px;height:148px;background:#FFFFFF;color:#0C2B36;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:600">[QR code]</div>
+<div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:16px">Le code de la partie</span><span style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:60px;line-height:1;letter-spacing:0.04em">PLOUF</span>
+<button type="button" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;min-height:44px;font-size:16px;background:#FFFFFF;color:#0C2B36">Copier le lien</button></div>
+</div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<li style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:0 18px;background:#FFFFFF;border-radius:6px;font-size:18px"><strong>Toi</strong><span>5 morceaux</span></li><li style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:0 18px;background:#FFFFFF;border-radius:6px;font-size:18px"><strong>Inès</strong><span>5 morceaux</span></li><li style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:0 18px;background:#FFFFFF;border-radius:6px;font-size:18px"><strong>Malik</strong><span>5 morceaux</span></li><li style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:0 18px;background:#FFFFFF;border-radius:6px;font-size:18px"><strong>Sacha</strong><span>choisit encore</span></li>
+</ul>
+</section>
+<section style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:28px">Les règles de la partie</h2>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-size:16px;font-weight:600">On joue avec quels morceaux ?</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ packs }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 16px;border:2px solid #0C2B36;border-radius:6px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div></div>
+<p style="margin:-12px 0 0;font-size:17px;line-height:1.45;min-height:3em">{{ explain }}</p>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-size:16px;font-weight:600">Durée de chaque morceau</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ times }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 16px;border:2px solid #0C2B36;border-radius:6px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-size:16px;font-weight:600">Nombre de morceaux</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ counts }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height:44px;padding:0 16px;border:2px solid #0C2B36;border-radius:6px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><a href="Manche.dc.html" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#FF6A2B;color:#0C2B36;">Lancer la partie</a><p style="margin:0;font-size:16px">Personne à inviter ? <a href="MancheSolo.dc.html" style="color:#17607A;font-weight:600">Jouer en solo</a></p></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+state = { p: 0, t: 1, c: 1 };
+renderVals() {
+const mk = (k, names) => names.map((name, i) => { const on = this.state[k] === i; return { name, on, bg: on ? '#0C2B36' : 'transparent', fg: on ? '#FFFFFF' : '#0C2B36', pick: () => this.setState({ [k]: i }) }; });
+return { packs: mk('p', ['Nos morceaux', 'Année par année']), times: mk('t', ['15 s', '30 s']), counts: mk('c', ['5', '10', '20']),
+  explain: this.state.p ? 'Un tube par année, de 1970 à 2025, choisi par le vote des joueurs.' : 'Les tops de tout le monde, mélangés. À toi de reconnaître le morceau et de deviner à qui il est.' };
+}
+}
+</script>
+</body>
+</html>

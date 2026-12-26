@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jeu musical</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--fond:#E4F0EF;--encre:#0C2B36;--eau:#1688A8;--lien:#17607A;--vide:#C3DCDA;--buzz:#FF6A2B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.45 'Instrument Sans',system-ui,sans-serif}
+h1,h2,.gros{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(36px,4.4vw,56px)} h2{font-size:28px} h3{font-size:16px;font-weight:600;margin:0} p{margin:0}
+ul,ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--eau);outline-offset:3px}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px)}
+header button{background:none;border:0;padding:0;font-size:22px}
+header span{font-size:16px;font-weight:600}
+main{display:flex;flex-wrap:wrap;gap:32px 64px;padding:8px clamp(16px,4vw,48px) 48px}
+section{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.b{min-height:56px;padding:0 28px;border:0;border-radius:6px;font-size:18px;font-weight:700;background:var(--buzz);align-self:flex-start}
+.b2{background:transparent;box-shadow:inset 0 0 0 2px var(--encre)}
+.b:disabled{opacity:.45;cursor:default}
+.rang{display:flex;flex-wrap:wrap;gap:12px}
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choix button{min-height:44px;padding:0 16px;border:2px solid var(--encre);border-radius:6px;font-size:16px;font-weight:600;background:transparent}
+.choix button[aria-pressed=true]{background:var(--encre);color:#fff}
+.choix button:disabled{opacity:.45;cursor:default}
+input{width:100%;height:56px;padding:0 18px;border:2px solid var(--encre);border-radius:6px;background:#fff;font-size:18px}
+label{display:block;font-size:16px;font-weight:600;margin-bottom:8px}
+.ligne{display:flex;align-items:center;gap:16px;min-height:60px;padding:6px 18px;background:#fff;border-radius:6px}
+.ligne>.t{flex:1;min-width:0}
+.ligne img{width:52px;height:52px;display:block}
+.txt{min-height:44px;padding:0 8px;border:0;background:none;color:var(--lien);font-size:16px;font-weight:600}
+.liste{background:#fff;border-radius:6px;overflow:hidden;margin-top:8px}
+.liste button{display:flex;width:100%;min-height:50px;align-items:center;justify-content:space-between;gap:16px;padding:6px 18px;border:0;background:none;text-align:left}
+.liste button:hover{background:#D6E8E6}
+.liste p{padding:12px 18px}
+#accueil{padding:0;gap:0;min-height:100vh}
+#accueil section{justify-content:center;padding:clamp(32px,6vw,80px) clamp(20px,5vw,72px);flex-basis:440px}
+#accueil h1{font-size:clamp(52px,7vw,92px);line-height:.95}
+#deco{flex:1 1 440px;min-width:0;min-height:320px;width:100%;object-fit:cover;height:100vh}
+#jeu .img{flex:1 1 320px;min-width:0;max-width:min(640px,calc(100vh - 110px))}
+#image{display:block;width:100%;aspect-ratio:1}
+#tuiles{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+#tuiles i{height:22px;background:var(--vide)}
+.tete{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.tete h1,.tete .gros{font-size:clamp(26px,3vw,38px);font-variant-numeric:tabular-nums}
+#zone{min-height:300px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+#zone h2{font-size:clamp(30px,3.2vw,42px)}
+.buzzer{align-self:center;width:260px;height:260px;border:0;border-radius:50%;background:var(--buzz);box-shadow:0 12px 0 #A63A0C;font-size:48px}
+.buzzer:active{transform:translateY(8px);box-shadow:0 4px 0 #A63A0C}
+#scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
+#scores li{background:#fff;border-radius:6px;padding:10px 14px;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+#scores .gros{display:block;font-size:28px}
+#classement .ligne{font-size:21px} #classement .ligne:first-child{background:var(--buzz)} #classement .gros{font-size:30px}
+@media(max-width:700px){
+#deco{height:38vh;min-height:0}
+#jeu{gap:16px}#jeu .img{padding:0 44px;max-width:none}#zone{min-height:232px}.buzzer{width:200px;height:200px}}
+</style>
+</head>
+<body>
+<header id="tete" hidden><button class="gros" id="retour">Le jeu musical</button><span id="info"></span></header>
+
+<main id="accueil">
+<section>
+<h1>Le jeu musical</h1>
+<p style="font-size:21px;max-width:26em">L'image est floue, le son est sous l'eau. Les deux deviennent clairs peu à peu. Buzze dès que tu reconnais le morceau.</p>
+<form id="entree" style="display:flex;flex-direction:column;gap:22px">
+<div style="max-width:420px"><label for="pseudo">Ton pseudo</label><input id="pseudo" maxlength="16" autocomplete="off" required></div>
+<button class="b">Commencer</button>
+</form>
+</section>
+<canvas id="deco" width="640" height="640" aria-hidden="true"></canvas>
+</main>
+
+<main id="musique" hidden>
+<section>
+<h1>Tes cinq morceaux de l'année</h1>
+<div><h3>Tu écoutes ta musique où ?</h3><div class="choix" id="applis"></div><p style="margin-top:10px">Ouvre <strong id="recap"></strong> et recopie ton top 5 ici.</p></div>
+<div><label for="cherche">Cherche un titre ou un artiste</label><input id="cherche" autocomplete="off"><div class="liste" id="trouves"></div></div>
+</section>
+<section style="flex-grow:.8"><h2>Ton top 5</h2><ol id="top"></ol>
+<button class="b" id="suite">Continuer</button></section>
+</main>
+
+<main id="salon" hidden>
+<section>
+<h1>Qui joue ?</h1>
+<ul id="joueurs"></ul>
+<form id="ajout"><label for="pote">Ajouter un pote</label><div style="display:flex;gap:8px"><input id="pote" maxlength="16" autocomplete="off"><button class="b b2">Ajouter</button></div></form>
+<p>Tout le monde joue sur cet écran. Seul, c'est l'ordinateur qui vérifie ta réponse.</p>
+</section>
+<section>
+<h2>Les règles de la partie</h2>
+<div><h3>On joue avec quels morceaux ?</h3><div class="choix" id="packs"></div><p id="explique" style="margin-top:10px"></p></div>
+<div><h3>Durée de chaque morceau</h3><div class="choix" id="durees"></div></div>
+<div><h3>Nombre de morceaux</h3><div class="choix" id="nombres"></div></div>
+<button class="b" id="lancer">Lancer la partie</button>
+</section>
+</main>
+
+<main id="jeu" hidden>
+<div class="img"><canvas id="image" width="600" height="600" role="img" aria-label="Pochette à deviner"></canvas></div>
+<section>
+<div><div class="tete"><h1 id="etat" aria-live="polite"></h1><span class="gros" id="reste"></span></div><div id="tuiles" aria-hidden="true"></div></div>
+<div id="zone"></div>
+<ul id="scores"></ul>
+</section>
+</main>
+
+<main id="fin" hidden>
+<section><h1 id="gagnant" style="font-size:clamp(48px,6vw,80px)"></h1><ol id="classement"></ol><div class="rang"><button class="b" id="rejouer">Rejouer</button><button class="b b2" id="changer">Changer mes morceaux</button></div></section>
+<section><h2>Les morceaux de la partie</h2><ul id="bilan"></ul></section>
+</main>
+
+<script src="morceaux.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const J = { moi: 'Toi', joueurs: [], top: [], pack: 0, duree: 30, nombre: 5, appli: 0 };
+const cle = m => (m.titre + '|' + m.artiste).toLowerCase();
+const melange = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function ecran(id, info = '') {
+  if (id !== 'jeu') couper();
+  for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id;
+  $('tete').hidden = id === 'accueil'; $('info').textContent = info; scrollTo(0, 0);
+}
+function boutons(hote, noms, actif, clic) {
+  $(hote).replaceChildren(...noms.map((n, i) => { const b = el('button', { type: 'button', textContent: n, onclick: () => clic(i) }); b.setAttribute('aria-pressed', i === actif); return b; }));
+}
+const nomMorceau = m => el('span', { className: 't' }, el('strong', { textContent: m.titre }), ', ' + m.artiste);
+
+/* Image : moyenne des couleurs par case, de 4 cases a l'image entiere */
+const PALIERS = [4, 6, 8, 11, 15, 20, 28, 40, 64, 110];
+function pixels(cv, source, n) {
+  const c = cv.getContext('2d', { willReadFrequently: true }), W = cv.width;
+  c.drawImage(source, 0, 0, W, W);
+  if (n >= W) return;
+  const d = c.getImageData(0, 0, W, W).data, s = W / n;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let r = 0, g = 0, b = 0;
+    for (let a = 0; a < 8; a++) for (let e = 0; e < 8; e++) { const k = (Math.floor((j + e / 8) * s) * W + Math.floor((i + a / 8) * s)) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+    c.fillStyle = `rgb(${r / 64 | 0},${g / 64 | 0},${b / 64 | 0})`; c.fillRect(Math.floor(i * s), Math.floor(j * s), Math.ceil(s) + 1, Math.ceil(s) + 1);
+  }
+}
+(() => { const o = document.createElement('canvas'); o.width = o.height = 640; const c = o.getContext('2d');
+  const r = (k, x, y, w, h) => { c.fillStyle = k; c.fillRect(x, y, w, h); }, d = (k, x, y, R) => { c.fillStyle = k; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); };
+  r('#FFB45C', 0, 0, 640, 330); d('#FFF0C2', 450, 170, 86); r('#E07A3F', 0, 270, 640, 70); r('#1688A8', 0, 340, 640, 300); r('#6CC7D6', 40, 400, 200, 16); r('#6CC7D6', 330, 450, 240, 16); r('#6CC7D6', 110, 540, 260, 16);
+  r('#0C2B36', 0, 232, 270, 26); r('#0C2B36', 40, 232, 26, 180); d('#0C2B36', 330, 262, 30); c.strokeStyle = '#0C2B36'; c.lineCap = 'round'; c.lineWidth = 42; c.beginPath(); c.moveTo(310, 215); c.lineTo(245, 130); c.stroke();
+  c.lineWidth = 24; c.beginPath(); c.moveTo(245, 130); c.lineTo(190, 50); c.moveTo(250, 125); c.lineTo(225, 40); c.moveTo(315, 220); c.lineTo(385, 325); c.stroke(); pixels($('deco'), o, 14); })();
+
+/* Son : deux chemins. « clair » = l'extrait tel quel ; « sansVoix » = ce qui n'est pas au centre du mixage, plus la basse. */
+const audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.preload = 'auto';
+let ac, filtre, clair, sansVoix;
+function brancher() {
+  if (ac) return ac.resume();
+  ac = new AudioContext(); const src = ac.createMediaElementSource(audio);
+  filtre = ac.createBiquadFilter(); filtre.type = 'lowpass'; filtre.Q.value = .8; filtre.connect(ac.destination);
+  clair = ac.createGain(); clair.connect(filtre); src.connect(clair);
+  sansVoix = ac.createGain(); sansVoix.connect(filtre);
+  const sep = ac.createChannelSplitter(2), g = ac.createGain(), d = ac.createGain(), cote = ac.createGain();
+  cote.channelCount = 1; cote.channelCountMode = 'explicit'; cote.gain.value = 2.2; g.gain.value = 1; d.gain.value = -1;
+  src.connect(sep); sep.connect(g, 0); sep.connect(d, 1); g.connect(cote); d.connect(cote); cote.connect(sansVoix);
+  const basse = ac.createBiquadFilter(); basse.type = 'lowpass'; basse.frequency.value = 170; src.connect(basse); basse.connect(sansVoix);
+  return ac.resume();
+}
+function regler(p) { // p va de 0 a 1 sur la manche
+  const t = ac.currentTime, voix = p >= 22 / 30;
+  filtre.frequency.setTargetAtTime(180 * Math.pow(110, Math.min(1, p / .75)), t, .08);
+  clair.gain.setTargetAtTime(voix ? 1 : 0, t, .25); sansVoix.gain.setTargetAtTime(voix ? 0 : 1, t, .25);
+}
+function net() { const t = ac.currentTime; filtre.frequency.setTargetAtTime(20000, t, .05); clair.gain.setTargetAtTime(1, t, .05); sansVoix.gain.setTargetAtTime(0, t, .05); }
+let boucle; function couper() { clearInterval(boucle); audio.pause(); }
+
+/* Accueil */
+$('entree').onsubmit = e => { e.preventDefault(); J.moi = $('pseudo').value.trim() || 'Toi'; J.joueurs = [J.moi, ...J.joueurs.slice(1).filter(x => x !== J.moi)]; musique(); };
+$('retour').onclick = () => ecran('accueil');
+
+/* Ta musique */
+const APPLIS = [['Spotify', 'ton Wrapped'], ['Deezer', 'My Deezer Year'], ['Apple Music', 'Apple Music Replay'], ['SoundCloud', 'ton Playback'], ['YouTube Music', 'ton Récap'], ['Autre', 'ton appli de musique']];
+let resultats = MORCEAUX, attente, demande = 0;
+function musique() { ecran('musique', 'Étape 1 sur 2'); dessinerMusique(); }
+function dessinerMusique(message) {
+  boutons('applis', APPLIS.map(a => a[0]), J.appli, i => { J.appli = i; dessinerMusique(); }); $('recap').textContent = APPLIS[J.appli][1];
+  const pris = new Set(J.top.map(cle)), l = resultats.filter(m => !pris.has(cle(m))).slice(0, 5);
+  $('trouves').replaceChildren(...(message || !l.length ? [el('p', { textContent: message || 'Aucun morceau trouvé.' })] : l.map(m =>
+    el('button', { type: 'button', disabled: J.top.length >= 5, onclick: () => { J.top.push(m); $('cherche').value = ''; resultats = MORCEAUX; dessinerMusique(); } }, nomMorceau(m), el('strong', { textContent: 'Ajouter', style: 'color:var(--lien)' })))));
+  $('top').replaceChildren(...[0, 1, 2, 3, 4].map(i => { const m = J.top[i]; const li = el('li', { className: 'ligne' }, el('span', { className: 'gros', textContent: i + 1 }));
+    if (m) li.append(nomMorceau(m), el('button', { type: 'button', className: 'txt', textContent: 'Retirer', onclick: () => { J.top.splice(i, 1); dessinerMusique(); } })); else { li.style.background = '#CFE3E1'; li.append('À choisir'); } return li; }));
+  $('suite').textContent = J.top.length ? 'Continuer' : 'Passer cette étape';
+}
+function chercherApple(q) { // recherche en direct, par balise script car le catalogue n'accepte pas fetch
+  const n = ++demande, f = 'rep' + n, s = document.createElement('script'), fin = r => { if (!window[f]) return; delete window[f]; s.remove(); if (n !== demande) return;
+    if (!r) return dessinerMusique('La recherche ne répond pas. Réessaie dans un instant.');
+    const vus = new Set(); resultats = r.results.filter(x => x.previewUrl).map(x => ({ titre: x.trackName, artiste: x.artistName, annee: +x.releaseDate.slice(0, 4), son: x.previewUrl, image: x.artworkUrl100.replace('100x100', '600x600') })).filter(m => !vus.has(cle(m)) && vus.add(cle(m))); dessinerMusique(); };
+  window[f] = fin; s.onerror = () => fin(null); setTimeout(() => fin(null), 8000);
+  s.src = 'https://itunes.apple.com/search?' + new URLSearchParams({ term: q, entity: 'song', limit: 15, country: 'fr', callback: f }); document.head.append(s);
+}
+$('cherche').oninput = e => { clearTimeout(attente); demande++; const q = e.target.value.trim(); if (q.length < 3) { resultats = MORCEAUX.filter(m => cle(m).includes(q.toLowerCase())); return dessinerMusique(); } attente = setTimeout(() => chercherApple(q), 500); };
+$('suite').onclick = $('rejouer').onclick = () => salon();
+$('changer').onclick = musique;
+
+/* Salon */
+function salon() {
+  if (J.pack === 2 && !J.top.length) J.pack = 0;
+  ecran('salon', 'Étape 2 sur 2');
+  $('joueurs').replaceChildren(...J.joueurs.map((n, i) => { const li = el('li', { className: 'ligne' }, el('strong', { className: 't', textContent: n })); if (i) li.append(el('button', { type: 'button', className: 'txt', textContent: 'Retirer', onclick: () => { J.joueurs.splice(i, 1); salon(); } })); return li; }));
+  $('ajout').hidden = J.joueurs.length >= 8;
+  boutons('packs', ['Tubes connus', 'Année par année', 'Mon top 5'], J.pack, i => { J.pack = i; salon(); });
+  $('packs').lastChild.disabled = !J.top.length;
+  $('explique').textContent = [`${MORCEAUX.length} tubes, de 1975 à 2024, dans le désordre.`, 'Les mêmes tubes, du plus ancien au plus récent, avec l’année affichée.', 'Seulement les morceaux de ton top 5.'][J.pack];
+  boutons('durees', ['15 s', '30 s'], J.duree === 30 ? 1 : 0, i => { J.duree = i ? 30 : 15; salon(); });
+  boutons('nombres', ['5', '10', '20'], [5, 10, 20].indexOf(J.nombre), i => { J.nombre = [5, 10, 20][i]; salon(); });
+}
+$('ajout').onsubmit = e => { e.preventDefault(); const n = $('pote').value.trim(); if (n && !J.joueurs.includes(n)) J.joueurs.push(n); $('pote').value = ''; salon(); $('pote').focus(); };
+
+/* Partie */
+let P;
+$('lancer').onclick = () => {
+  let l = melange(J.pack === 2 ? J.top : MORCEAUX).slice(0, J.nombre); if (J.pack === 1) l.sort((a, b) => a.annee - b.annee);
+  P = { l, i: -1, pts: Object.fromEntries(J.joueurs.map(n => [n, 0])), bilan: [] }; brancher(); suivant();
+};
+const solo = () => J.joueurs.length === 1;
+async function suivant() {
+  couper(); if (++P.i >= P.l.length) return bilan();
+  const m = P.m = P.l[P.i]; P.bloques = new Set(); P.phase = 'charge'; P.p = 0; P.palier = -1;
+  ecran('jeu', `Morceau ${P.i + 1} sur ${P.l.length}` + (J.pack === 1 ? `, ${m.annee}` : '')); scores();
+  $('image').getContext('2d').clearRect(0, 0, 600, 600); $('etat').textContent = 'Le morceau arrive'; $('reste').textContent = J.duree; $('tuiles').replaceChildren(...PALIERS.map(() => el('i'))); zone();
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = m.image; P.img = img;
+  audio.src = m.son; audio.load();
+  try {
+    await Promise.race([Promise.all([img.decode(), new Promise((ok, ko) => { audio.oncanplaythrough = ok; audio.onerror = ko; })]), new Promise((_, ko) => setTimeout(ko, 12000))]);
+    if (P.m !== m || $('jeu').hidden) return;
+    filtre.frequency.value = 180; clair.gain.value = 0; sansVoix.gain.value = 1; regler(0); reprendre();
+  } catch (e) { if (P.m === m) { P.phase = 'panne'; zone(); } }
+}
+async function reprendre() {
+  P.phase = 'joue'; zone(); regler(P.p); avancer();
+  try { await audio.play(); } catch (e) { if (P.phase === 'joue') { P.phase = 'panne'; zone(); } return; }
+  clearInterval(boucle); boucle = setInterval(avancer, 60);
+}
+function avancer() {
+  if (P.phase !== 'joue') return;
+  const fin = Math.min(J.duree, (audio.duration || 30) - .1); P.t = audio.currentTime; P.p = Math.min(1, P.t / J.duree);
+  if (P.t >= fin || audio.ended) return terminer(null);
+  regler(P.p); $('reste').textContent = Math.ceil(J.duree - P.t);
+  $('etat').textContent = P.p < .3 ? 'Sous l’eau' : P.p < 22 / 30 ? 'Ça remonte' : 'La voix arrive';
+  const k = Math.min(9, Math.floor(P.p * 10)); if (k !== P.palier) { P.palier = k; pixels($('image'), P.img, PALIERS[k]); [...$('tuiles').children].forEach((t, i) => t.style.background = i <= k ? (i > 6 ? 'var(--buzz)' : 'var(--eau)') : ''); }
+}
+function buzzer() { if (P.phase !== 'joue') return; couper(); const l = J.joueurs.filter(n => !P.bloques.has(n)); P.qui = l.length === 1 ? l[0] : null; P.phase = P.qui ? (solo() ? 'ecrit' : 'dit') : 'qui'; zone(); }
+function terminer(qui) {
+  couper(); P.phase = 'fini'; P.qui = qui; if (qui) P.pts[qui]++; P.bilan.push({ m: P.m, qui, t: Math.max(1, Math.round(P.t)) });
+  pixels($('image'), P.img, 600); $('etat').textContent = 'À la surface'; $('reste').textContent = ''; [...$('tuiles').children].forEach((t, i) => t.style.background = i > 6 ? 'var(--buzz)' : 'var(--eau)');
+  scores(); zone(); net(); audio.currentTime = 0; audio.play().catch(() => {});
+}
+function scores() { $('scores').replaceChildren(...J.joueurs.map(n => el('li', {}, n, el('span', { className: 'gros', textContent: P.pts[n] })))); }
+function zone() {
+  const z = $('zone'), b = (t, f, c = '') => el('button', { type: 'button', className: 'b ' + c, textContent: t, onclick: f }), p = t => el('p', { textContent: t }), h = t => el('h2', { textContent: t });
+  const v = {
+    charge: () => [],
+    panne: () => [h('Ce morceau ne se charge pas.'), p('Vérifie ta connexion, ou passe au suivant.'), b('Morceau suivant', suivant)],
+    joue: () => [el('button', { type: 'button', className: 'buzzer gros', textContent: 'Buzz', onclick: buzzer }), ...(P.bloques.size ? [p('Déjà tenté : ' + [...P.bloques].join(', '))] : [])],
+    qui: () => [h('Qui a buzzé ?'), el('div', { className: 'rang' }, ...J.joueurs.filter(n => !P.bloques.has(n)).map(n => b(n, () => { P.qui = n; P.phase = 'dit'; zone(); })))],
+    dit: () => [h(P.qui + ', dis ta réponse à voix haute.'), b('Voir la réponse', () => { P.phase = 'verifie'; zone(); })],
+    verifie: () => [h(P.m.titre), p(P.m.artiste), el('div', { className: 'rang' }, b('Bonne réponse', () => terminer(P.qui)), b('Raté', () => { P.bloques.add(P.qui); P.bloques.size >= J.joueurs.length ? terminer(null) : reprendre(); }, 'b2'))],
+    ecrit: () => { const i = el('input', { id: 'rep', autocomplete: 'off' }), l = el('div', { className: 'liste' }), choix = [...new Map([...MORCEAUX, ...J.top].map(m => [cle(m), m])).values()].sort((a, b) => a.titre.localeCompare(b.titre));
+      const f = () => { const r = choix.filter(m => cle(m).includes(i.value.trim().toLowerCase())).slice(0, 4); l.replaceChildren(...(r.length ? r.map(m => el('button', { type: 'button', onclick: () => terminer(cle(m) === cle(P.m) ? P.qui : null) }, nomMorceau(m))) : [p('Aucun morceau à ce nom.')])); };
+      i.oninput = f; f(); return [el('div', {}, el('label', { htmlFor: 'rep', textContent: 'C’est quel morceau ?' }), i, l)]; },
+    fini: () => [el('strong', { textContent: P.qui ? (solo() ? `Trouvé en ${Math.max(1, Math.round(P.t))} s` : `Un point pour ${P.qui}`) : solo() ? 'Pas trouvé' : 'Personne n’a trouvé' }), h(P.m.titre), p(P.m.artiste + ', ' + P.m.annee), b(P.i + 1 < P.l.length ? 'Morceau suivant' : 'Voir le résultat', suivant)]
+  };
+  z.replaceChildren(...v[P.phase]()); if (P.phase === 'ecrit') $('rep').focus();
+}
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !$('jeu').hidden && P.phase === 'joue') { e.preventDefault(); buzzer(); } });
+
+/* Fin */
+function bilan() {
+  ecran('fin'); const r = Object.entries(P.pts).sort((a, b) => b[1] - a[1]), max = r[0][1], g = r.filter(x => x[1] === max);
+  $('gagnant').textContent = solo() ? `${max} sur ${P.l.length}` : !max ? 'Personne n’a marqué' : g.length > 1 ? 'Égalité' : `${g[0][0]} gagne la partie`;
+  $('classement').replaceChildren(...r.map(([n, s], i) => el('li', { className: 'ligne' }, el('span', { className: 'gros', textContent: r.findIndex(x => x[1] === s) + 1 }), el('strong', { className: 't', textContent: n }), el('span', { className: 'gros', textContent: s }))));
+  $('bilan').replaceChildren(...P.bilan.map(b => el('li', { className: 'ligne' }, el('img', { src: b.m.image, alt: '' }), el('span', { className: 't' }, el('strong', { textContent: b.m.titre }), ', ' + b.m.artiste, el('br'), b.qui ? `Trouvé par ${b.qui} en ${b.t} s` : 'Pas trouvé'))));
+}
+</script>
+</body>
+</html>

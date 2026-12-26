@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Image à deviner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:100%;aspect-ratio:1/1;overflow:hidden"><canvas ref="{{ cv }}" width="640" height="640" role="img" aria-label="Pochette pixelisée" style="display:block;width:100%;height:100%"></canvas></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cells":{"editor":"range","default":12,"min":3,"max":320,"step":1},"image":{"editor":"int","default":0,"min":0,"max":3},"$preview":{"width":320,"height":320}}'>
+class Component extends DCLogic {
+cv = (el) => { this.el = el; if (el) this.draw(); };
+componentDidUpdate() { this.draw(); }
+scene(c, v) {
+  const r = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const o = (col, x, y, d) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, d, 0, 7); c.fill(); };
+  if (v === 1) {
+    r('#1B1F4B', 0, 0, 640, 640); o('#F6E7B2', 470, 150, 70);
+    [[0,300,130],[130,210,120],[250,350,110],[360,260,140],[500,330,140]].forEach(([x, y, w], i) => {
+      r(i % 2 ? '#30377A' : '#3E469A', x, y, w, 640);
+      for (let a = x + 18; a < x + w - 20; a += 34) for (let b = y + 24; b < 620; b += 46) if ((a * 7 + b * 3) % 5 < 3) r('#FFC94D', a, b, 16, 24);
+    });
+  } else if (v === 2) {
+    r('#F7C6B0', 0, 0, 640, 640); o('#E8483B', 320, 270, 170); r('#8C3B2E', 0, 460, 640, 180);
+    r('#1F6B4F', 285, 180, 70, 330); r('#1F6B4F', 190, 300, 100, 48); r('#1F6B4F', 190, 230, 48, 100); r('#1F6B4F', 350, 350, 110, 48); r('#1F6B4F', 412, 260, 48, 100);
+  } else if (v === 3) {
+    r('#D9D24A', 0, 0, 640, 640); r('#25262B', 90, 180, 460, 290); r('#F3EFE6', 125, 215, 390, 130); r('#D6457A', 125, 250, 390, 34);
+    o('#F3EFE6', 225, 400, 40); o('#F3EFE6', 415, 400, 40); o('#25262B', 225, 400, 16); o('#25262B', 415, 400, 16);
+  } else {
+    r('#FFB45C', 0, 0, 640, 330); o('#FFF0C2', 450, 170, 86); r('#E07A3F', 0, 270, 640, 70);
+    r('#1688A8', 0, 340, 640, 300); r('#6CC7D6', 40, 400, 200, 16); r('#6CC7D6', 330, 450, 240, 16); r('#6CC7D6', 110, 540, 260, 16); r('#FFF0C2', 400, 380, 110, 14);
+    r('#0C2B36', 0, 232, 270, 26); r('#0C2B36', 40, 232, 26, 180);
+    o('#0C2B36', 330, 262, 30); c.strokeStyle = '#0C2B36'; c.lineCap = 'round'; c.lineWidth = 42;
+    c.beginPath(); c.moveTo(310, 215); c.lineTo(245, 130); c.stroke(); c.lineWidth = 24;
+    c.beginPath(); c.moveTo(245, 130); c.lineTo(190, 50); c.moveTo(250, 125); c.lineTo(225, 40); c.moveTo(315, 220); c.lineTo(385, 325); c.stroke();
+  }
+}
+draw() {
+  if (!this.el) return;
+  const v = Number(this.props.image ?? 0), n = Math.max(2, Number(this.props.cells ?? 12)), key = v + ':' + n;
+  if (this.key === key && this.last === this.el) return;
+  this.key = key; this.last = this.el;
+  const c = this.el.getContext('2d'); this.scene(c, v);
+  if (n >= 320) return;
+  const d = c.getImageData(0, 0, 640, 640).data, s = 640 / n;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let R = 0, G = 0, B = 0; const x0 = Math.floor(i * s), y0 = Math.floor(j * s);
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const k = ((y0 + Math.floor(b * s / 6)) * 640 + x0 + Math.floor(a * s / 6)) * 4; R += d[k]; G += d[k + 1]; B += d[k + 2]; }
+    c.fillStyle = 'rgb(' + Math.round(R / 36) + ',' + Math.round(G / 36) + ',' + Math.round(B / 36) + ')';
+    c.fillRect(x0, y0, Math.ceil(s) + 1, Math.ceil(s) + 1);
+  }
+}
+renderVals() {
+return { cv: this.cv };
+}
+}
+</script>
+</body>
+</html>

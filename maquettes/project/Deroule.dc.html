@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les 30 secondes d'une manche</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'Instrument Sans',system-ui,sans-serif;color:#0C2B36;background:#E4F0EF;box-sizing:border-box;min-height:100vh;min-height:0;width:1280px;height:620px;padding:48px;display:flex;flex-direction:column;gap:32px">
+<h1 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:44px">Les 30 secondes d'une manche</h1>
+<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px"><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="4" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">0 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="6" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">3 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="8" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">6 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="11" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">9 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="15" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">12 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="20" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">15 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="28" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">18 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="40" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">21 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="64" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">24 s</span></div><div style="display:flex;flex-direction:column;gap:8px"><dc-import name="Pochette" cells="110" image="0" hint-size="100%,112px"></dc-import><span style="font-size:16px;font-weight:600">27 s</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:12px 0">
+<div style="grid-column:1 / 10;background:#0C2B36;color:#FFFFFF;padding:18px 20px;font-size:17px;line-height:1.4"><strong style="font-size:20px">Sous l’eau</strong><br>Son étouffé, on sent surtout la basse et le rythme</div>
+<div style="grid-column:10 / 23;background:#1B7089;color:#FFFFFF;padding:18px 20px;font-size:17px;line-height:1.4"><strong style="font-size:20px">Ça remonte</strong><br>Les instruments deviennent nets un à un</div>
+<div style="grid-column:23 / 31;background:#FF6A2B;color:#0C2B36;padding:18px 20px;font-size:17px;line-height:1.4"><strong style="font-size:20px">La voix arrive</strong><br>Les paroles, pour les 8 dernières secondes</div>
+</div>
+<p style="margin:0;font-size:18px;line-height:1.5;max-width:60em">On peut buzzer à tout moment. Le buzz coupe le son et fige l'image pour tout le monde. Si la réponse est fausse, le morceau repart là où il s'était arrêté.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":620}}'>
+class Component extends DCLogic {
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Manche</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'Instrument Sans',system-ui,sans-serif;color:#0C2B36;background:#E4F0EF;box-sizing:border-box;min-height:100vh;">
+<header style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,48px)">
+<a href="Main.dc.html" style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:22px;color:#0C2B36;text-decoration:none">Le jeu musical</a>
+<div style="font-size:16px;font-weight:600">Morceau 3 sur 10</div>
+</header>
+<main style="display:flex;flex-wrap:wrap;gap:16px 56px;padding:4px clamp(16px,4vw,48px) 32px">
+<div style="flex:1 1 320px;min-width:0;max-width:640px;padding:0 {{ side }};box-sizing:border-box"><dc-import name="Pochette" cells="{{ cells }}" image="0" hint-size="100%,640px"></dc-import></div>
+<section style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px"><h1 aria-live="polite" style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:clamp(26px,3vw,38px);line-height:1.1">{{ label }}</h1><span style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:38px;font-variant-numeric:tabular-nums">{{ left }}</span></div>
+<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px"><sc-for list="{{ tiles }}" as="t" hint-placeholder-count="10"><div style="height:22px;background:{{ t.bg }}"></div></sc-for></div>
+</div>
+<div style="min-height:{{ zone }};display:flex;flex-direction:column;gap:16px;justify-content:center">
+<sc-if value="{{ isReady }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:19px;line-height:1.45">Mets le son. Le morceau commence sous l'eau et remonte en 30 secondes.</p><button type="button" onClick="{{ start }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#FF6A2B;color:#0C2B36;align-self:flex-start">Lancer le morceau</button></sc-if>
+<sc-if value="{{ isPlay }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ buzz }}" style="align-self:center;width:{{ big }};height:{{ big }};border:0;border-radius:50%;background:#FF6A2B;color:#0C2B36;box-shadow:0 12px 0 #A63A0C;cursor:pointer;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:48px">Buzz</button></sc-if>
+<sc-if value="{{ isBlocked }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:21px;line-height:1.45"><strong>Raté, le morceau repart.</strong><br>Les autres peuvent encore buzzer.</p></sc-if>
+<sc-if value="{{ isSay }}" hint-placeholder-val="{{ false }}"><h2 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:40px;line-height:1.05">Tu as buzzé. Dis ta réponse à voix haute.</h2><button type="button" onClick="{{ look }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#FF6A2B;color:#0C2B36;align-self:flex-start">Voir la réponse</button></sc-if>
+<sc-if value="{{ isCheck }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:17px">Les autres ne voient pas encore la réponse.</p><h2 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:40px;line-height:1.05">Dernier bain</h2><p style="margin:0;font-size:20px">Les Nageurs du lundi</p><div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" onClick="{{ good }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#FF6A2B;color:#0C2B36;">J'avais bon</button><button type="button" onClick="{{ bad }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:transparent;color:#0C2B36;box-shadow:inset 0 0 0 2px #0C2B36;">J'ai raté</button></div></sc-if>
+<sc-if value="{{ isType }}" hint-placeholder-val="{{ false }}"><label for="rep" style="font-size:18px;font-weight:600">C'est quel morceau ?</label><input id="rep" type="text" autocomplete="off" value="{{ q }}" onChange="{{ type }}" style="box-sizing:border-box;width:100%;height:56px;padding:0 18px;border:2px solid #0C2B36;border-radius:6px;background:#FFFFFF;color:#0C2B36;font-family:inherit;font-size:18px;"><div style="background:#FFFFFF;border-radius:6px"><sc-for list="{{ found }}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{ t.pick }}" style="display:block;width:100%;min-height:48px;padding:6px 18px;border:0;background:transparent;color:#0C2B36;font-family:inherit;font-size:17px;text-align:left;cursor:pointer"><strong>{{ t.title }}</strong>, {{ t.artist }}</button></sc-for></div></sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:20px;font-weight:700">{{ verdict }}</p><h2 style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:44px;line-height:1.05">Dernier bain</h2><p style="margin:0;font-size:20px;line-height:1.45">Les Nageurs du lundi{{ owner }}</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a href="Fin.dc.html" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#FF6A2B;color:#0C2B36;">Morceau suivant</a><button type="button" onClick="{{ again }}" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:56px;padding:0 28px;border:0;border-radius:6px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:transparent;color:#0C2B36;box-shadow:inset 0 0 0 2px #0C2B36;">Réécouter</button></div></sc-if>
+</div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px">
+<sc-for list="{{ scores }}" as="s" hint-placeholder-count="4"><li style="background:#FFFFFF;border-radius:6px;padding:10px 14px;font-size:16px;display:flex;flex-direction:column"><span>{{ s.name }}</span><strong style="font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-0.02em;margin:0;font-size:28px">{{ s.pts }}</strong></li></sc-for>
+</ul>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["amis","solo"],"default":"amis"},"compact":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+state = { phase: 'ready', t: 0, q: '', won: false, blocked: false };
+D = 30;
+componentWillUnmount() { clearInterval(this.iv); if (this.ac) this.ac.close(); }
+start = () => {
+  clearInterval(this.iv); if (this.ac) this.ac.close(); this.ac = null;
+  try {
+    const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
+    this.out = ac.createGain(); this.out.gain.value = 0.5; this.out.connect(ac.destination);
+    this.f = ac.createBiquadFilter(); this.f.type = 'lowpass'; this.f.Q.value = 1; this.f.frequency.value = 180; this.f.connect(this.out);
+    ac.resume();
+  } catch (e) { this.ac = null; }
+  this.pos = 0; this.step = 0; this.setState({ phase: 'play', t: 0, q: '', won: false, blocked: false }); this.run();
+};
+run() {
+  clearInterval(this.iv); this.prev = performance.now(); if (this.ac) this.ac.resume();
+  this.iv = setInterval(() => {
+    const n = performance.now(); this.pos += (n - this.prev) / 1000; this.prev = n;
+    if (this.pos >= this.D) return this.finish(false);
+    if (this.ac) {
+      this.f.frequency.value = 180 * Math.pow(70, Math.min(1, this.pos / 24));
+      while (this.step * 0.25 < this.pos + 0.12) { this.note(this.step, this.ac.currentTime + Math.max(0, this.step * 0.25 - this.pos)); this.step++; }
+    }
+    const t = Math.floor(this.pos); if (t !== this.state.t) this.setState({ t });
+  }, 30);
+}
+tone(type, m, at, len, vol) {
+  const a = this.ac, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+  g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g); g.connect(this.f); o.start(at); o.stop(at + len + 0.05); return o;
+}
+note(i, at) {
+  const bar = Math.floor(i / 8) % 4, s = i % 8, c = [[45,60,64,69],[41,60,65,69],[48,60,64,67],[43,59,62,67]][bar];
+  if (s % 2 === 0) this.tone('triangle', c[0], at, 0.4, 0.5);
+  this.tone('square', c[1 + (s * 2) % 3] + 12, at, 0.22, 0.07);
+  if (s % 4 === 0) { const k = this.tone('sine', 48, at, 0.18, 0.8); k.frequency.setValueAtTime(130, at); k.frequency.exponentialRampToValueAtTime(42, at + 0.15); }
+  if (i >= 88) { const v = [76,0,74,72,0,72,74,0, 77,0,76,72,0,69,0,0, 79,0,76,74,0,72,74,0, 74,0,72,71,0,67,0,0][i % 32]; if (v) this.tone('sawtooth', v, at, 0.45, 0.16); }
+}
+pause(phase) { clearInterval(this.iv); if (this.ac) this.ac.suspend(); this.setState({ phase }); }
+finish(won) { clearInterval(this.iv); if (this.ac) this.ac.suspend(); this.setState({ phase: 'done', won }); }
+renderVals() {
+const T = [
+["Dernier bain","Les Nageurs du lundi"],["Fenêtres allumées","Nora Vidal"],["Cactus rouge","Désert Club"],["Face B","Mono Cassette"],
+["Rue des Lilas","Tom Azur"],["Minuit moins dix","Nora Vidal"],["Grand écart","Studio Palmier"],["Sel et sable","Les Nageurs du lundi"],["Parking vide","Kobalt 9"],["La cabine","Mono Cassette"]];
+const s = this.state, solo = this.props.mode === 'solo', done = s.phase === 'done', st = Math.min(9, Math.floor(s.t / 3)), k = s.q.trim().toLowerCase();
+const on = s.phase === 'ready' ? 0 : st + 1;
+return {
+  side: this.props.compact ? '44px' : '0', big: this.props.compact ? '200px' : '260px', zone: this.props.compact ? '232px' : '292px',
+  cells: done ? 320 : [4, 6, 8, 11, 15, 20, 28, 40, 64, 110][st],
+  label: done ? 'À la surface' : s.phase === 'ready' ? 'Prêt ?' : s.t < 9 ? 'Sous l’eau' : s.t < 22 ? 'Ça remonte' : 'La voix arrive',
+  left: Math.max(0, this.D - s.t),
+  tiles: Array.from({ length: 10 }, (_, i) => ({ bg: done || i < on ? (i > 6 ? '#FF6A2B' : '#1688A8') : '#C3DCDA' })),
+  isReady: s.phase === 'ready', isPlay: s.phase === 'play' && !s.blocked, isBlocked: s.phase === 'play' && s.blocked,
+  isSay: s.phase === 'buzz' && !solo, isType: s.phase === 'buzz' && solo, isCheck: s.phase === 'check', isDone: done,
+  start: this.start, again: this.start, buzz: () => this.pause('buzz'), look: () => this.setState({ phase: 'check' }),
+  good: () => this.finish(true), bad: () => { this.setState({ phase: 'play', blocked: true }); this.run(); },
+  q: s.q, type: e => this.setState({ q: e.target.value }),
+  found: T.filter(t => (t[0] + ' ' + t[1]).toLowerCase().includes(k)).slice(0, 3).map(t => ({ title: t[0], artist: t[1], pick: () => this.finish(t[0] === 'Dernier bain') })),
+  verdict: s.won ? 'Trouvé en ' + s.t + ' s, un point pour toi' : solo ? 'Pas trouvé' : 'Personne n’a trouvé', owner: solo ? '' : '. Il vient du top d’Inès.',
+  scores: solo ? [{ name: 'Trouvés', pts: s.won ? 3 : 2 }, { name: 'Joués', pts: done ? 3 : 2 }] : [{ name: 'Toi', pts: s.won ? 2 : 1 }, { name: 'Inès', pts: 1 }, { name: 'Malik', pts: 0 }, { name: 'Sacha', pts: 0 }]
+};
+}
+}
+</script>
+</body>
+</html>
